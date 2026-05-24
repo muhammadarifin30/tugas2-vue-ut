@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi SITTA - Vue.js</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
+    <style>
+        .menu {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 50px 0;
+        }
+        .menu a {
+            display: inline-block;
+            padding: 20px 40px;
+            background: white;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 1.3em;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        .menu a:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="color:white; text-align:center; margin-bottom:20px;">
+            Sistem Informasi SITTA
+        </h1>
+        <p style="text-align:center; color:white; font-size:1.1em;">
+            Stok Bahan Ajar & Tracking Delivery Order<br>
+            Universitas Terbuka
+        </p>
+
+        <div class="menu">
+            <a href="stok.html">
+                📦 Stok Bahan Ajar
+            </a>
+            <a href="tracking.html">
+                🚚 Tracking Delivery Order
+            </a>
+        </div>
+    </div>
+</body>
+</html>

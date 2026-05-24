@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚚 Tracking Delivery Order - SITTA</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
+    <style>
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { margin-bottom: 5px; font-weight: bold; color: #003087; }
+        .form-group input, .form-group select { padding: 10px; border: 1px solid #ddd; border-radius: 6px; }
+        .detail-paket { background: #f0f8f0; padding: 15px; border-radius: 8px; margin-top: 10px; }
+        .tracking-detail th { background: #003087; color: white; width: 180px; padding: 12px; text-align: left; }
+        .tracking-detail td { padding: 12px; border-bottom: 1px solid #ddd; }
+        .riwayat li { 
+            padding: 12px 15px; 
+            background: #f8f9fa; 
+            margin-bottom: 8px; 
+            border-radius: 6px; 
+            border-left: 5px solid #00a651; 
+            list-style: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="trackingApp">
+        <h1>🚚 Tracking Delivery Order (DO)</h1>
+
+        <!-- FORM TAMBAH DO -->
+        <div class="card">
+            <h3>➕ Tambah Delivery Order Baru</h3>
+            <form @submit.prevent="tambahDO" class="form-grid">
+                <div class="form-group">
+                    <label>NIM</label>
+                    <input v-model="newDO.nim" type="text" required placeholder="123456789">
+                </div>
+                <div class="form-group">
+                    <label>Nama Mahasiswa</label>
+                    <input v-model="newDO.nama" type="text" required>
+                </div>
+                <div class="form-group">
+                    <label>Ekspedisi</label>
+                    <select v-model="newDO.ekspedisi" required>
+                        <option value="">Pilih Ekspedisi</option>
+                        <option v-for="e in pengirimanList" :key="e.kode" :value="e.kode">{{ e.nama }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Paket Bahan Ajar</label>
+                    <select v-model="newDO.paket" @change="updatePaketDetail" required>
+                        <option value="">Pilih Paket</option>
+                        <option v-for="p in paket" :key="p.kode" :value="p.kode">{{ p.kode }} - {{ p.nama }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal Kirim</label>
+                    <input v-model="newDO.tanggalKirim" type="date" required>
+                </div>
+
+                <div v-if="selectedPaket" class="detail-paket" style="grid-column: 1 / -1;">
+                    <strong>Detail Paket:</strong><br>
+                    {{ selectedPaket.nama }}<br>
+                    Isi: {{ selectedPaket.isi.join(", ") }}<br>
+                    Harga: <strong>Rp {{ selectedPaket.harga.toLocaleString('id-ID') }}</strong>
+                </div>
+
+                <div style="grid-column: 1 / -1;">
+                    <button type="submit" class="btn btn-primary">Buat Delivery Order</button>
+                    <button type="button" class="btn" @click="resetForm">Reset Form</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- CARI TRACKING -->
+        <div class="card">
+            <h3>🔍 Cari Status Pengiriman</h3>
+            <div style="display:flex; gap:10px;">
+                <input v-model="cariNomorDO" placeholder="Masukkan Nomor DO (contoh: DO2025-0001)" style="flex:1; padding:12px;">
+                <button @click="cariTracking" class="btn btn-primary">Cari</button>
+            </div>
+        </div>
+
+        <!-- DETAIL -->
+        <div class="card tracking-detail" v-if="selectedTracking">
+            <h3>📋 Detail Delivery Order</h3>
+            <table>
+                <tr><th>Nomor DO</th><td><strong>{{ selectedTracking.nomorDO }}</strong></td></tr>
+                <tr><th>NIM</th><td>{{ selectedTracking.nim }}</td></tr>
+                <tr><th>Nama</th><td>{{ selectedTracking.nama }}</td></tr>
+                <tr><th>Ekspedisi</th><td>{{ selectedTracking.ekspedisi }}</td></tr>
+                <tr><th>Tanggal Kirim</th><td>{{ selectedTracking.tanggalKirim }}</td></tr>
+                <tr><th>Paket</th><td>{{ selectedTracking.paket }}</td></tr>
+                <tr><th>Total Harga</th><td><strong>Rp {{ selectedTracking.total.toLocaleString('id-ID') }}</strong></td></tr>
+                <tr><th>Status</th><td><span :class="getStatusClass(selectedTracking)">{{ selectedTracking.status }}</span></td></tr>
+            </table>
+
+            <div class="riwayat">
+                <h4>Riwayat Perjalanan</h4>
+                <ul>
+                    <li v-for="(p, index) in selectedTracking.perjalanan" :key="index">
+                        <strong>{{ p.waktu }}</strong> — {{ p.keterangan }}
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card" v-else-if="cariNomorDO">
+            <p style="text-align:center; color:#d32f2f; padding:40px;">
+                Nomor DO <strong>{{ cariNomorDO }}</strong> tidak ditemukan.
+            </p>
+        </div>
+    </div>
+
+    <script src="js/dataBahanAjar.js"></script>
+    <script src="js/tracking-app.js"></script>
+</body>
+</html>

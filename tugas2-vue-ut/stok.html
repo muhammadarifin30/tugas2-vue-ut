@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📦 Stok Bahan Ajar - SITTA</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
+    <style>
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { margin-bottom: 5px; font-weight: bold; color: #003087; }
+        .form-group input, .form-group select, .form-group textarea { padding: 10px; border: 1px solid #ddd; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <div class="container" id="stokApp">
+        <h1>📦 Stok Bahan Ajar SITTA</h1>
+
+        <!-- FILTER -->
+        <div class="card">
+            <h3>🔎 Filter & Sort</h3>
+            <select v-model="filterUpbjj">
+                <option value="">Semua UT-Daerah</option>
+                <option v-for="u in upbjjList" :value="u">{{ u }}</option>
+            </select>
+            <select v-model="filterKategori">
+                <option value="">Semua Kategori</option>
+                <option v-for="k in availableKategori" :value="k">{{ k }}</option>
+            </select>
+            <select v-model="filterStatus">
+                <option value="">Semua Status</option>
+                <option value="Aman">Aman</option>
+                <option value="Menipis">Menipis (Re-order)</option>
+                <option value="Kosong">Kosong</option>
+            </select>
+            <select v-model="sortBy">
+                <option value="judul">Urutkan Judul</option>
+                <option value="qty">Urutkan Stok ↓</option>
+                <option value="harga">Urutkan Harga ↓</option>
+            </select>
+            <button @click="resetFilter" class="btn">Reset Filter</button>
+        </div>
+
+        <!-- TABEL -->
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode</th><th>Judul</th><th>Kategori</th><th>UT-Daerah</th>
+                        <th>Lokasi Rak</th><th>Harga</th><th>Qty</th><th>Safety</th>
+                        <th>Status</th><th>Catatan</th><th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="item in filteredAndSortedStok" :key="item.kode">
+                        <td>{{ item.kode }}</td>
+                        <td>{{ item.judul }}</td>
+                        <td>{{ item.kategori }}</td>
+                        <td>{{ item.upbjj }}</td>
+                        <td>{{ item.lokasiRak }}</td>
+                        <td>Rp {{ item.harga.toLocaleString('id-ID') }}</td>
+                        <td>{{ item.qty }}</td>
+                        <td>{{ item.safety }}</td>
+                        <td><span :class="getStatusClass(item)">{{ getStatusText(item) }}</span></td>
+                        <td v-html="item.catatanHTML || '-'"></td>
+                        <td><button class="btn btn-primary" @click="editBahanAjar(item)">Edit</button></td>
+                    </tr>
+                    <tr v-if="filteredAndSortedStok.length === 0">
+                        <td colspan="11" style="text-align:center; padding:40px; color:#777;">
+                            Tidak ada data yang sesuai dengan filter.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- FORM TAMBAH / EDIT -->
+        <div class="card">
+            <h3>{{ editMode ? '✏️ Edit Bahan Ajar' : '➕ Tambah Bahan Ajar Baru' }}</h3>
+            <form @submit.prevent="simpanBahanAjar" class="form-grid">
+                <div class="form-group"><label>Kode</label><input v-model="formBahan.kode" required></div>
+                <div class="form-group"><label>Judul</label><input v-model="formBahan.judul" required></div>
+                <div class="form-group"><label>Kategori</label>
+                    <select v-model="formBahan.kategori" required>
+                        <option value="">Pilih Kategori</option>
+                        <option value="MK Wajib">MK Wajib</option>
+                        <option value="MK Pilihan">MK Pilihan</option>
+                        <option value="Praktikum">Praktikum</option>
+                        <option value="Problem-Based">Problem-Based</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>UT-Daerah</label>
+                    <select v-model="formBahan.upbjj" required>
+                        <option value="">Pilih UPBJJ</option>
+                        <option v-for="u in upbjjList" :value="u">{{ u }}</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Lokasi Rak</label><input v-model="formBahan.lokasiRak" required></div>
+                <div class="form-group"><label>Harga (Rp)</label><input v-model.number="formBahan.harga" type="number" required></div>
+                <div class="form-group"><label>Qty Stok</label><input v-model.number="formBahan.qty" type="number" required></div>
+                <div class="form-group"><label>Safety Stock</label><input v-model.number="formBahan.safety" type="number" required></div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label>Catatan</label>
+                    <textarea v-model="formBahan.catatanHTML" rows="3"></textarea>
+                </div>
+                <div style="grid-column: 1 / -1;">
+                    <button type="submit" class="btn btn-primary">{{ editMode ? '💾 Simpan Perubahan' : '✅ Tambahkan Data' }}</button>
+                    <button type="button" class="btn btn-danger" @click="batalEdit" v-if="editMode">Batal</button>
+                    <button type="button" class="btn" @click="resetFormBahan">Reset Form</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/dataBahanAjar.js"></script>
+    <script src="js/stok-app.js"></script>
+</body>
+</html>
